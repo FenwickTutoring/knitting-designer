@@ -6,6 +6,10 @@ Describe a jumper to Claude and get a hand-knitting pattern for it. The picture 
 
 You get one web page with the jumper in 3D, the full written pattern and a chart to print. It works offline.
 
+## Free patterns
+
+**[See all twelve patterns](patterns/README.md)**, including three Santas, a flaming skull and an octopus. You don't need Claude for these: each has the written pattern and a download with the chart.
+
 ## Install it
 
 It runs on your own computer or in your own Claude account. There is no server, no sign-up and no key, and it sends nothing anywhere by itself. You do need a Claude account.
