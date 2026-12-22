@@ -1,4 +1,4 @@
-// The stitch library. Where each one comes from, and what its sizes rest on, is in research/stitches.json.
+// The stitch library. The widths and heights are typical figures, not measurements of anyone's knitting.
 //   chart       one repeat, in the round (see knit.js for the language). Cables, bobbles and holes are on odd rounds.
 //   gap         purl stitches between repeats when it covers a whole piece
 //   panel       how many repeats side by side make a good panel;  extra = stitches added so the panel's two edges match

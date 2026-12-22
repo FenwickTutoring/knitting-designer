@@ -1,6 +1,6 @@
 // The language stitch patterns are written in, and a checker that "knits" them.
 //
-// A chart is a list of rounds. Each round is a line of moves in the order she works them: 'p2 3/3LC p2'.
+// A chart is a list of rounds. Each round is a line of moves in the order they are worked: 'p2 3/3LC p2'.
 // A jumper knitted from the neck down is worn the other way up from how it's knitted, so the first move of a round
 // is at the LEFT when you look at the finished jumper, and round 1 is at the top.
 //   k6 p2        a number after k or p is how many

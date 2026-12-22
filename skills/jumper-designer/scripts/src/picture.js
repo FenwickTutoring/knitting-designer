@@ -2,7 +2,7 @@
 // ribbing. The written pattern, the charts and the 3D model are all made from this one list, so they can't disagree.
 //
 // design.picture = { back, front, sleeve: drawings (see art.js), any can be left out;  ground: 'p' or 'k' for pieces without one;
-//                    pull: { back, front, sleeve }  how much each piece draws in, if she has measured it (0.1 = 10% narrower) }
+//                    pull: { back, front, sleeve }  how much each piece draws in, if it has been measured (0.1 = 10% narrower) }
 import { checkDrawing, compileArt, LIMITS, pullIn } from './art.js';
 import { makePlan } from './designer.js';
 import { expand } from './plan.js';

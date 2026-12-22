@@ -117,9 +117,9 @@ export function foldAngles(mesh, pos) {
   return out;
 }
 
-/** Share of the yoke that is folded instead of lying smoothly (0 to 1). */
+/** Share of the yoke, below the neckband, that is folded instead of lying smoothly (0 to 1). */
 export function bunchedShare(mesh, pos) {
   const folds = foldAngles(mesh, pos);
-  const ids = [...new Set(mesh.panels.filter((p) => p.part === 'yoke').flatMap((p) => p.ids.slice(3).flat()))].filter((i) => i >= 0);
+  const ids = [...new Set(mesh.panels.filter((p) => p.part === 'yoke').flatMap((p) => p.ids.slice(Math.max(3, mesh.neckRows || 0)).flat()))].filter((i) => i >= 0);
   return ids.filter((i) => folds[i] > 25).length / ids.length;
 }

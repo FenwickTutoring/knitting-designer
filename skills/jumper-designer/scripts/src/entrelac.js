@@ -1,4 +1,4 @@
-// How to knit a band of entrelac round the body. The method was proved stitch by stitch: see research/entrelac.md.
+// How to knit a band of entrelac round the body. The method was proved stitch by stitch.
 
 /** n = stitches in a block, blocks = blocks round the body, tiers = tiers of whole blocks (always odd), P = body stitches. */
 export function entrelacLines({ n, blocks, tiers, twoColour }, P) {

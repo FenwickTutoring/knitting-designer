@@ -32,7 +32,8 @@ export const BRAID_ROUNDS = 3;
 export const ribWidth = (plan) => { const w = mainOn(plan, 'yoke')?.w || 1; return w > 1.1 ? 0.75 : RIB_WIDTH; };
 
 /** How to wear a neck that folds over. */
-export const foldNote = (plan) => plan.neckFold && `When it is worn, the top ${plan.neckFold} rounds fold down over the rest. Cast on loosely, because that edge shows and has to go over the head.`;
+export const foldNote = (plan) => plan.neckFold && `When it is worn, the top ${plan.neckFold} rounds fold down over the rest.`;
+export const foldEdge = (plan) => (plan.neckFold ? ' and keep it loose, because this edge shows when the neck is folded and has to go over the head' : '');
 
 /** One entry per yoke round: does this round increase the body and/or the sleeves, and by how many each side of a marker? */
 export function increaseRounds(plan) {

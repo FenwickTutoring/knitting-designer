@@ -6,7 +6,7 @@ import { movesOn, swells } from './picture.js';
 const LIFT = 0.55; // how strongly heights are drawn
 
 /** { width, height, rgb } of the back, front or sleeve. px = pixels a stitch. */
-export function drawFlat(jumper, key, { px = 7, colour = '#b9b2a6', guides = false } = {}) {
+export function drawFlat(jumper, key, { px = 7, colour = '#b9b2a6', guides = false, background = '#ffffff' } = {}) {
   const p = jumper.pieces[key], half = Math.ceil(Math.max(...p.wide) / 2) + 1, width = 2 * half, rounds = p.rounds;
   const h = (px * jumper.gauge.sts) / jumper.gauge.rows, W = width * px, H = Math.ceil(rounds * h);
   const all = trace(rounds, (r) => movesOn(p, r + 1).map((m) => ({ ...m, was: m.was.map((x) => x + half), now: m.now.map((x) => x + half) }))), layer = (s) => (s.sz > 0.3 && s.look !== 'purl' ? 2 : s.sz < -0.12 ? 0 : 1);
@@ -32,7 +32,8 @@ export function drawFlat(jumper, key, { px = 7, colour = '#b9b2a6', guides = fal
   // Smooth stitches catch the light and bumpy ones sit in shadow, as they do on the finished jumper.
   const tone = new Float32Array(W * H).fill(1);
   for (const n of [0, 1, 2]) for (const s of all) if (layer(s) === n) for (let y = Math.floor(s.r * h); y < Math.min(H, (s.r + 1) * h); y++) { const mid = n === 2 ? s.fx + ((s.sx - s.fx) * (y - s.r * h)) / h : s.x; for (let x = Math.max(0, Math.floor((mid - s.w / 2) * px)); x < Math.min(W, (mid + s.w / 2) * px); x++) tone[y * W + x] = s.look === 'purl' ? 0.72 : 1.08; }
-  const hex = parseInt(colour.slice(1), 16), base = [hex >> 16, (hex >> 8) & 255, hex & 255], rgb = new Uint8Array(W * H * 3).fill(255);
+  const hex = parseInt(colour.slice(1), 16), base = [hex >> 16, (hex >> 8) & 255, hex & 255], rgb = new Uint8Array(W * H * 3), empty = [1, 3, 5].map((i) => parseInt(background.slice(i, i + 2), 16));
+  for (let i = 0; i < rgb.length; i++) rgb[i] = empty[i % 3];
   const reach = Math.round(px * 1.4), get = (x, y, or) => { const v = x < 0 || y < 0 || x >= W || y >= H ? -9 : z[y * W + x]; return v === -9 ? or : v; };
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const v = z[y * W + x]; if (v === -9) continue;

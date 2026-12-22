@@ -2,7 +2,7 @@
 const m0 = (() => {
 // The language stitch patterns are written in, and a checker that "knits" them.
 //
-// A chart is a list of rounds. Each round is a line of moves in the order she works them: 'p2 3/3LC p2'.
+// A chart is a list of rounds. Each round is a line of moves in the order they are worked: 'p2 3/3LC p2'.
 // A jumper knitted from the neck down is worn the other way up from how it's knitted, so the first move of a round
 // is at the LEFT when you look at the finished jumper, and round 1 is at the top.
 //   k6 p2        a number after k or p is how many
@@ -217,7 +217,7 @@ function circularMoves(plan, yoke, name, r, half) {
 return { ringRounds, blockedWidths, circularYoke, circularMoves };
 })();
 const m2 = (() => {
-// The stitch library. Where each one comes from, and what its sizes rest on, is in research/stitches.json.
+// The stitch library. The widths and heights are typical figures, not measurements of anyone's knitting.
 //   chart       one repeat, in the round (see knit.js for the language). Cables, bobbles and holes are on odd rounds.
 //   gap         purl stitches between repeats when it covers a whole piece
 //   panel       how many repeats side by side make a good panel;  extra = stitches added so the panel's two edges match
@@ -491,7 +491,7 @@ function fill(main, wide, asIs) {
 }
 const pads = (plan) => [Math.floor(plan.underarm / 2), Math.ceil(plan.underarm / 2)];
 
-/** Blocks for a band of entrelac. A block is a square standing on its point, much wider than its n stitches; see research/entrelac.md. */
+/** Blocks for a band of entrelac. A block is a square standing on its point, much wider than its n stitches. */
 function entrelacFor(plan, bodySts, rounds) {
   const { sts, rows } = plan.gauge, k = 0.95 * 2 * Math.sqrt(sts / rows), cm = 10 / sts;
   let best = null;
@@ -632,7 +632,8 @@ const BRAID_ROUNDS = 3;
 const ribWidth = (plan) => { const w = mainOn(plan, 'yoke')?.w || 1; return w > 1.1 ? 0.75 : RIB_WIDTH; };
 
 /** How to wear a neck that folds over. */
-const foldNote = (plan) => plan.neckFold && `When it is worn, the top ${plan.neckFold} rounds fold down over the rest. Cast on loosely, because that edge shows and has to go over the head.`;
+const foldNote = (plan) => plan.neckFold && `When it is worn, the top ${plan.neckFold} rounds fold down over the rest.`;
+const foldEdge = (plan) => (plan.neckFold ? ' and keep it loose, because this edge shows when the neck is folded and has to go over the head' : '');
 
 /** One entry per yoke round: does this round increase the body and/or the sleeves, and by how many each side of a marker? */
 function increaseRounds(plan) {
@@ -703,7 +704,7 @@ function expand(plan) {
   return { yoke, body, arm, ...sizes, bodyLay, sleeveLay };
 }
 
-return { RIB_WIDTH, BRAID_ROUNDS, ribWidth, foldNote, increaseRounds, neckIncreaseRows, expand };
+return { RIB_WIDTH, BRAID_ROUNDS, ribWidth, foldNote, foldEdge, increaseRounds, neckIncreaseRows, expand };
 })();
 const m5 = (() => {
 // Turns a drawing into knitting. A drawing is lines ("strands"), filled areas and bobbles, in cm. What comes out is a
@@ -1038,7 +1039,7 @@ const pullIn = (rounds, cable, from = 1, to = rounds.length - 1) => {
 return { LIMITS, checkDrawing, along, inside, compileArt, puffed, pullIn };
 })();
 const m6 = (() => {
-// Body sizes (cm) and yarns. Sources and full tables: research/sizes-and-yarns.json.
+// Body sizes (cm) and yarns. From published size tables; a few are estimates, marked below.
 // Chest, upper arm, armhole, sleeve: Craft Yarn Council. Women's neck and wrist: Ysolda Teague's chart.
 // Men's neck: US national standard. Men's and children's wrists, all children's necks: estimates.
 //   neck    around the neck itself (used for the mannequin)
@@ -1091,7 +1092,7 @@ const needleSizes = [2.25, 2.75, 3, 3.25, 3.5, 3.75, 4, 4.5, 5, 5.5, 6, 6.5, 7, 
 const usNeedles = { 2.25: '1', 2.75: '2', 3: '2½', 3.25: '3', 3.5: '4', 3.75: '5', 4: '6', 4.5: '7', 5: '8', 5.5: '9', 6: '10', 6.5: '10½', 7: '10¾', 8: '11', 9: '13', 10: '15', 15: '19' };
 /** The size normally used for ribbing: one step or so smaller. */
 const ribNeedle = (n) => needleSizes.filter((s) => s <= n - 0.5 && s <= n * 0.92).at(-1) || needleSizes[0];
-/** Which yarn she probably has, going by the needle size. */
+/** Which yarn it probably is, going by the needle size. */
 const yarnForNeedle = (n) => Object.entries(yarns).reduce((a, b) => (Math.abs(b[1].needle - n) < Math.abs(a[1].needle - n) ? b : a))[0];
 
 return { sizes, sizeById, nearestSize, yarns, needleSizes, usNeedles, ribNeedle, yarnForNeedle };
@@ -1105,7 +1106,7 @@ const { bodyLayout, entrelacFor, mirrorOf, panelOf, sleeveLayout, stitchOf, yarn
 const defaultDesign = () => ({
   size: 'woman-M', measurements: {},          // measurements override the size table (cm)
   yarn: 'dk', needle: 4, sts: null, rows: null, // sts/rows null = use the typical tension for the yarn
-  gaugeIn: null,                              // the stitch her tension was measured in (null = plain knitting)
+  gaugeIn: null,                              // the stitch the tension was measured in (null = plain knitting)
   metresPerBall: null, balls: null,
   ease: 8, neck: 'crew', neckDepth: null, length: 'hip', bodyCm: null, sleeve: 'long', sleeveCm: null,
   rib: '2x2', increaseEvery: 2,
@@ -1119,7 +1120,7 @@ const defaultDesign = () => ({
 
 // cm: how tall the ribbing is, all of it, for a grown-up. fold: the top half folds down over the rest.
 // depth: how far the front is cut below the back neck, as a share of the yoke. centre: share of the front cast on in one go at the bottom.
-// Taken from published patterns: see research/shaped-necks.md.
+// Taken from nine published patterns.
 const NECKS = {
   crew: { cm: 2.5, wide: 1 }, high: { cm: 6, wide: 0.97 }, wide: { cm: 2, wide: 1.25 },
   turtle: { cm: 19, wide: 0.97, fold: true }, funnel: { cm: 9, wide: 1.15 }, cowl: { cm: 22, wide: 1.3, fold: true },
@@ -1136,26 +1137,26 @@ const yokeDepthFor = (m) => m.armhole + (m.id.startsWith('man') ? 0 : 2.5);
 const measurementsOf = (design) => ({ ...sizeById(design.size), ...clean(design.measurements) });
 const clean = (o) => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => Number(v) > 0).map(([k, v]) => [k, Number(v)]));
 
-/** The stitch that runs through the raglan as well, if she's chosen one that can. The tension is then measured in that stitch. */
+/** The stitch that runs through the raglan as well, if one is chosen that can. The tension is then measured in that stitch. */
 function yokeStitch(design) {
   const t = design.texture, s = t?.main && t.where === 'all' ? stitchOf(t.main) : null;
   return s?.yoke && !design.band && !design.motif && !(s.by === 2 && isShapedNeck(design.neck)) ? s : null;
 }
 
-/** Tension: her own swatch if given, otherwise what's typical for this yarn on these needles. */
+/** Tension: the knitter's own swatch if given, otherwise what's typical for this yarn on these needles. */
 function gaugeOf(design) {
   const yarn = yarns[design.yarn];
   // Bigger needles make bigger stitches: stitch width follows needle size roughly in proportion to its square root.
   const typical = yarn.sts * Math.sqrt(yarn.needle / design.needle);
   const now = yokeStitch(design), plain = { w: 1, h: 1 }, { w, h } = now || plain, typed = Number(design.sts) || Number(design.rows);
-  // If she measured it in one stitch and then chose another, work out what that swatch means for the new one.
+  // If it was measured in one stitch and then another was chosen, work out what that swatch means for the new one.
   const moved = !!typed && (design.gaugeIn || null) !== (now?.id || null), was = moved ? stitchOf(design.gaugeIn || '') || plain : { w, h };
   const sts = Number(design.sts) ? (moved ? Math.round(design.sts * (was.w / w) * 2) / 2 : Number(design.sts)) : Math.round((typical / w) * 2) / 2;
   const rows = Number(design.rows) ? (moved ? Math.round(design.rows * (was.h / h)) : Number(design.rows)) : Math.round((sts * w * 1.36) / h);
   return { sts, rows, moved, estimated: moved || !Number(design.sts) || !Number(design.rows) };
 }
 
-/** Before she gives a new tension figure: turn any older one into the stitch on show now, so the two belong together. */
+/** Before a new tension figure is typed in: turn any older one into the stitch on show now, so the two belong together. */
 function keepTension(design) {
   const g = gaugeOf(design);
   if (g.moved) { if (design.sts) design.sts = g.sts; if (design.rows) design.rows = g.rows; }
@@ -1174,7 +1175,7 @@ function scheduleIncreases(body, sleeve, rounds, fastest) {
   const total = Math.max(body, sleeve), both = Math.min(body, sleeve);
   let slow = fastest * 2, slowCount = 0;
   if (total > 0 && rounds > total * fastest) slowCount = Math.min(total, Math.floor((rounds - total * fastest) / fastest));
-  if (slowCount > total / 2 && fastest === 1) slowCount = 0; // if she asks for every round, do just that
+  if (slowCount > total / 2 && fastest === 1) slowCount = 0; // if every round is asked for, do just that
   const steps = [];
   for (let i = 0; i < total; i++) {
     const s = { every: i < total - slowCount ? fastest : slow, body: i < both || body > sleeve, sleeve: i < both || sleeve > body };
@@ -1378,7 +1379,7 @@ function makePlan(design) {
     split: { front: front0, back: front0, sleeve: sleeve0 },
     yoke: steps, yokePlain: plain, underarm, sleeve: { cuffSts },
   };
-  // What the jumper really measures, including everything she left to the usual.
+  // What the jumper really measures, including everything left to the usual.
   const lengths = { neckDepthCm: null, deepestNeckCm: null, bodyCm: Math.round(bodyCm), sleeveCm: Math.round(sleeveCm) };
   if (neck.depth) {
     const asked = Number(design.neckDepth), frontNeck = shapeNeck(design.neck, front0, sleeve0, asked || neckDepthFor(design.neck, m), Math.max(yokeRounds, needed) - 2, gauge, rib);
@@ -1627,7 +1628,7 @@ const m9 = (() => {
 // ribbing. The written pattern, the charts and the 3D model are all made from this one list, so they can't disagree.
 //
 // design.picture = { back, front, sleeve: drawings (see art.js), any can be left out;  ground: 'p' or 'k' for pieces without one;
-//                    pull: { back, front, sleeve }  how much each piece draws in, if she has measured it (0.1 = 10% narrower) }
+//                    pull: { back, front, sleeve }  how much each piece draws in, if it has been measured (0.1 = 10% narrower) }
 const { checkDrawing, compileArt, LIMITS, pullIn } = m5;
 const { makePlan } = m7;
 const { expand } = m4;
@@ -1807,7 +1808,7 @@ return { keyOf, LIMITS, pictureJumper, movesOn, swells, pictureFabric };
 const m10 = (() => {
 // Writes out a jumper with cable pictures. Every round of a pictured piece is spelled out with its stitch count, so nothing is
 // left to "work in pattern". proof.js reads these words back and knits them, so keep the two in step.
-const { foldNote } = m4;
+const { foldEdge, foldNote } = m4;
 const { moveOf } = m0;
 const { keyOf, pictureJumper } = m9;
 const { pullIn } = m5;
@@ -1891,7 +1892,7 @@ function cutSwatch(jumper) {
     }
     rows.push(row); units.push({ units: kept });
   }
-  const pull = pullIn(units, cable, Math.max(0, H / 2 - 10), Math.min(H, H / 2 + 10) - 1), { // across the middle, because that is where she measures it
+  const pull = pullIn(units, cable, Math.max(0, H / 2 - 10), Math.min(H, H / 2 + 10) - 1), { // across the middle, because that is where it is measured
     sts, rows: perTen } = jumper.gauge, plain = (W * 10) / sts;
   return { rows, sts: W, rounds: H, plainRows: 2 * Math.round(perTen / 2), pull, width: plain * (1 - pull), height: (H * 10) / perTen, plain, code: codeOf(`${jumper.design.yarn} ${jumper.design.needle} ${sts} ${perTen} ${rows.map(say).join(';')}`), piece: p.key, from: r0 };
 }
@@ -1903,8 +1904,8 @@ function codeOf(text) {
 }
 
 /**
- * Work the jumper out again from the practice square she really knitted ({ width, height, plain, code }, in cm, washed and dry).
- * The plain strip gives her stitches to 10 cm, the height her rounds to 10 cm, and the cables' width against the strip's how much they pull in.
+ * Work the jumper out again from the practice square as it was really knitted ({ width, height, plain, code }, in cm, washed and dry).
+ * The plain strip gives the stitches to 10 cm, the height the rounds to 10 cm, and the cables' width against the strip's how much they pull in.
  */
 function fitToSwatch(design) {
   const { swatch, ...rest } = design, first = pictureJumper(rest);
@@ -1934,6 +1935,7 @@ function chestRange(jumper) {
 }
 
 /** Yarn in metres, from the number of stitches really knitted: [likely, safe to buy]. */
+const tidy = (n) => Math.ceil(n / 10) * 10;
 function yarnFor(jumper) {
   const { pieces, plan, e } = jumper, stitch = (10 / plan.gauge.sts) * 0.042; // a stitch uses about 4.2 stitch-widths of yarn
   const total = (p, from = 1) => p.have.slice(from).reduce((a, b) => a + b, 0), rib = (list) => list.filter((r) => r.kind === 'rib').reduce((n, r) => n + r.total, 0);
@@ -1957,7 +1959,7 @@ function writePicture(jumper, info = {}) {
     info.status,
     info.sizeText,
     `Finished chest: ${high - low < 1.5 ? `about ${both((low + high) / 2)}` : `about ${both(low)} across the busiest cables and ${both(high)} where there are fewest`}, for a chest of ${both(m.chest)}. Upper arm: ${both(e.sleeveSts * stCm)}. With the ribbing, the underarm to the bottom edge is ${both(e.body.length * rowCm)}, and the underarm to the end of the sleeve is ${both(e.arm.length * rowCm)}.`,
-    info.yarnText, `Allow about ${yarn.safe} m (${Math.round(yarn.safe * 1.0936)} yards) of yarn (about ${(Math.round(yarn.stitches / 100) * 100).toLocaleString('en-GB')} stitches${swatch ? ', with the practice square' : ''}).`,
+    info.yarnText, `You will probably use about ${tidy(yarn.likely)} m of yarn. Knitters and yarns vary, so buy ${tidy(yarn.safe)} m (${tidy(yarn.safe * 1.0936)} yards) to be safe, from a shop that takes back unused balls (about ${(Math.round(yarn.stitches / 100) * 100).toLocaleString('en-GB')} stitches${swatch ? ', with the practice square' : ''}).`,
     `Needles: ${needle(info.needle)} circular for the main knitting, ${needle(info.ribNeedle)} for the ribbing. In each size you need a ${m.chest < 80 ? '40 cm and a 60' : '40 cm and an 80'} cm (${m.chest < 80 ? '16 and 24' : '16 and 32'} in) cable, and double-pointed needles for the lower sleeves. Or use one long circular and the magic loop method.`,
     `Tension: ${gauge.sts} stitches and ${gauge.rows} rounds to 10 cm (4 in) in plain knitting, worked in the round.`,
     'You also need 4 markers, scrap yarn to hold the sleeves, a cable needle and a darning needle.',
@@ -1984,7 +1986,7 @@ function writePicture(jumper, info = {}) {
     `If any of them is more than 3 mm out, don’t cast on yet. Give Claude all three and this square’s code, ${swatch.code}, and it will work the whole pattern out again for your knitting. If you change the design first, you need a new square.`);
 
   add('Neckband',
-    `With ${small} needles, cast on ${plan.castOn} stitches using a stretchy cast-on. Join in the round without twisting.`,
+    `With ${small} needles, cast on ${plan.castOn} stitches using a stretchy cast-on${foldEdge(plan)}. Join in the round without twisting.`,
     `Work ${plan.neckRounds} rounds of ${plan.rib} rib.`, foldNote(plan));
   add('Place the markers',
     `Change to ${big} needles. Knit 1 round, placing the 4 markers as you go: knit ${back.sts[0]} (back), place marker, knit ${sleeve.sts[0]} (right sleeve), place marker, knit ${front.sts[0]} (front), place marker, knit ${sleeve.sts[0]} (left sleeve), place marker.`,
@@ -2321,7 +2323,7 @@ function buildMesh(expanded, plan, body) {
     const along = order.flatMap((p) => { const xs = yokeXs(p, fold), before = order.slice(0, order.indexOf(p)).reduce((s, q) => s + yoke[0][key(q)], 0); return xs.slice(0, -1).map((x) => x + xs.at(-1) + before - plan.castOn / 2); });
     const ids = yRows.slice(0, foldEnd + 1).map((r, i) => {
       const under = ring(i); if (!i) return [...under, under[0]];
-      const row = under.map((id) => { const over = node(pos.slice(id * 3, id * 3 + 3)); follow.push([over, id, 0.45 + 0.05 * (r - fold) * rh]); return over; });
+      const row = under.map((id) => { const over = node(pos.slice(id * 3, id * 3 + 3)); follow.push([over, id, 0.7 + 0.05 * (r - fold) * rh]); return over; });
       return [...row, row[0]];
     });
     panels.push({ name: 'neck', part: 'band', follows: true, ids, rows: yRows.slice(0, foldEnd + 1).map((r) => ({ round: r - fold, y: (r - fold) * rh, scale: RIB, xs: [...along, along[0] + plan.castOn] })) });
@@ -2370,7 +2372,7 @@ function buildMesh(expanded, plan, body) {
       bend(1, 1, 0.3); bend(2, 2, 0.15);
     });
   }
-  return { pos: Float32Array.from(pos), links, follow, panels, stitchWidth: sw, rowHeight: rh };
+  return { neckRows: yRows.filter((r) => r <= plan.neckRounds).length, pos: Float32Array.from(pos), links, follow, panels, stitchWidth: sw, rowHeight: rh };
 }
 
 return { buildMesh };
@@ -86437,10 +86439,10 @@ function foldAngles(mesh, pos) {
   return out;
 }
 
-/** Share of the yoke that is folded instead of lying smoothly (0 to 1). */
+/** Share of the yoke, below the neckband, that is folded instead of lying smoothly (0 to 1). */
 function bunchedShare(mesh, pos) {
   const folds = foldAngles(mesh, pos);
-  const ids = [...new Set(mesh.panels.filter((p) => p.part === 'yoke').flatMap((p) => p.ids.slice(3).flat()))].filter((i) => i >= 0);
+  const ids = [...new Set(mesh.panels.filter((p) => p.part === 'yoke').flatMap((p) => p.ids.slice(Math.max(3, mesh.neckRows || 0)).flat()))].filter((i) => i >= 0);
   return ids.filter((i) => folds[i] > 25).length / ids.length;
 }
 
@@ -86725,7 +86727,7 @@ function drawChart(jumper, drawn = []) {
           } else { const name = fresh ? 'new' : u.names[0]; (u.n > 1 ? cables : rows).push(sign(name, X(u.at + u.n), y, u.n * BOX)); used.add(name); }
         }
         const text = (x, words, how) => `<text x="${x}" y="${y + 7.6}" style="font-size:7.5px;text-anchor:${how}">${words}</text>`;
-        rows.push(text(X(c0) + 31, `${r}`, 'start')); // on the right, where she starts reading
+        rows.push(text(X(c0) + 31, `${r}`, 'start')); // on the right, where reading starts
         if (k + 2 === cuts.length && (r % 10 === 0 || p.have[r] !== p.have[r - 1])) rows.push(text(X(c1) - 31, `(${p.have[r]})`, 'end'));
       }
       drawn.push(...here.map((d) => (busy ? d : { ...d, name: d.at === p.lines[d.r].from || d.at === p.lines[d.r].to - 1 ? 'k' : ground })));
@@ -86744,7 +86746,7 @@ function drawChart(jumper, drawn = []) {
 return { drawChart };
 })();
 const m21 = (() => {
-// The page she opens: the settled jumper in 3D, the pattern and the chart. It works the jumper out again from the design,
+// The finished page: the settled jumper in 3D, the pattern and the chart. It works the jumper out again from the design,
 // with the same code that wrote the pattern, so the picture can't drift away from the words.
 const { fitToSwatch } = m10;
 const { pictureFabric } = m9;

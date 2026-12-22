@@ -1,5 +1,5 @@
 // Writes a plan out as instructions a knitter can follow.
-import { BRAID_ROUNDS, expand, foldNote, neckIncreaseRows } from './plan.js';
+import { BRAID_ROUNDS, expand, foldEdge, foldNote, neckIncreaseRows } from './plan.js';
 import { allOver, layoutOf, mainOn, stitchOf } from './texture.js';
 import { moveOf, parseRound, sayRound } from './knit.js';
 import { entrelacLines } from './entrelac.js';
@@ -12,7 +12,7 @@ const lower = (name) => name.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase());
 const listed = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
 const change = (by, to) => (by > 0 ? `increasing ${by} evenly to ${to}` : by < 0 ? `decreasing ${-by} evenly to ${to}` : '');
 
-/** What a stitch is called in the pattern. reader.js looks for exactly these names. */
+/** What a stitch is called in the pattern. Patterns are read back by looking for exactly these names. */
 export const nameOf = (id) => { const s = stitchOf(id.replace('+', '')); return `${s.name}${id.includes('~') ? ' (mirrored)' : ''}`; };
 export const placeNames = { all: 'the yoke, body and sleeves', both: 'the body and sleeves', body: 'the body', sleeves: 'the sleeves' };
 const has = (id, move) => !!id && !!stitchOf(id).chart?.some((c) => new RegExp(`\\b${move}\\b`).test(c));
@@ -69,7 +69,7 @@ export function writePattern(plan, info = {}) {
       `Check: ${edge} + ${split.sleeve} + ${split.back} + ${split.sleeve} + ${edge} = ${plan.castOn} stitches.`);
   } else {
     add('Neckband',
-      `With ${fine} needles, cast on ${plan.castOn} stitches using a stretchy cast-on. Join in the round without twisting.`,
+      `With ${fine} needles, cast on ${plan.castOn} stitches using a stretchy cast-on${foldEdge(plan)}. Join in the round without twisting.`,
       `Work ${plan.neckRounds} rounds of ${plan.rib} rib.`, foldNote(plan));
     add('Place the markers',
       `Change to ${big} needles. ${oneRib}, placing the 4 markers as you go:`,
@@ -88,7 +88,7 @@ export function writePattern(plan, info = {}) {
     done += s.every * s.times;
     return `Increase ${s.by === 2 ? 'by 2 ' : ''}on ${where(s)}, ${everyText(s.every)}, ${times(s.times)} (${rounds(s.every * s.times)}). You now have ${counts(e.yoke[done])}.`;
   });
-  // Everything that goes on alongside the raglan increases, in the order she comes to it.
+  // Everything that goes on alongside the raglan increases, in the order it comes up.
   const alongside = [...(neck ? neckLines() : []), ...['back', 'front', 'sleeve'].filter((k) => lay.starts[k] <= lay.rows).map((k) => ({ row: lay.starts[k] - 1, text: panelStartText(k) }))].sort((x, y) => x.row - y.row);
   add('Yoke',
     neck && 'Count rows from here: row 1 is the next one, on the right side. “Round” means row until you join.',
@@ -207,7 +207,7 @@ export function writePattern(plan, info = {}) {
         list.push({ n: p.n, main: p.main ? allOver(t.main.stitch) : null, phase: p.phase });
       }
     }
-    // The strips begin in the middle of the underarm. Turn the list round so that it begins where her round does.
+    // The strips begin in the middle of the underarm. Turn the list round so that it begins where the round does.
     const turn = !body ? 0 : allRound ? joins.from : Math.floor(underarm / 2), first = list[0], last = list.at(-1), shift = (x, by) => ({ ...x, phase: x.main ? (((x.phase + by) % x.main.width) + x.main.width) % x.main.width : 0 });
     if (turn > 0 && first.n > turn) { list[0] = { ...shift(first, turn), n: first.n - turn }; list.push({ ...first, n: turn }); }
     if (turn < 0 && last.n > -turn) { list[list.length - 1] = { ...last, n: last.n + turn }; list.unshift({ ...shift(last, last.n + turn), n: -turn }); }

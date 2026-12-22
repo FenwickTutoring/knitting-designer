@@ -1,4 +1,4 @@
-// Body sizes (cm) and yarns. Sources and full tables: research/sizes-and-yarns.json.
+// Body sizes (cm) and yarns. From published size tables; a few are estimates, marked below.
 // Chest, upper arm, armhole, sleeve: Craft Yarn Council. Women's neck and wrist: Ysolda Teague's chart.
 // Men's neck: US national standard. Men's and children's wrists, all children's necks: estimates.
 //   neck    around the neck itself (used for the mannequin)
@@ -51,5 +51,5 @@ export const needleSizes = [2.25, 2.75, 3, 3.25, 3.5, 3.75, 4, 4.5, 5, 5.5, 6, 6
 export const usNeedles = { 2.25: '1', 2.75: '2', 3: '2½', 3.25: '3', 3.5: '4', 3.75: '5', 4: '6', 4.5: '7', 5: '8', 5.5: '9', 6: '10', 6.5: '10½', 7: '10¾', 8: '11', 9: '13', 10: '15', 15: '19' };
 /** The size normally used for ribbing: one step or so smaller. */
 export const ribNeedle = (n) => needleSizes.filter((s) => s <= n - 0.5 && s <= n * 0.92).at(-1) || needleSizes[0];
-/** Which yarn she probably has, going by the needle size. */
+/** Which yarn it probably is, going by the needle size. */
 export const yarnForNeedle = (n) => Object.entries(yarns).reduce((a, b) => (Math.abs(b[1].needle - n) < Math.abs(a[1].needle - n) ? b : a))[0];

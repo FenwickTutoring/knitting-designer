@@ -1,6 +1,6 @@
 // Writes out a jumper with cable pictures. Every round of a pictured piece is spelled out with its stitch count, so nothing is
 // left to "work in pattern". proof.js reads these words back and knits them, so keep the two in step.
-import { foldNote } from './plan.js';
+import { foldEdge, foldNote } from './plan.js';
 import { moveOf } from './knit.js';
 import { keyOf, pictureJumper } from './picture.js';
 import { pullIn } from './art.js';
@@ -84,7 +84,7 @@ function cutSwatch(jumper) {
     }
     rows.push(row); units.push({ units: kept });
   }
-  const pull = pullIn(units, cable, Math.max(0, H / 2 - 10), Math.min(H, H / 2 + 10) - 1), { // across the middle, because that is where she measures it
+  const pull = pullIn(units, cable, Math.max(0, H / 2 - 10), Math.min(H, H / 2 + 10) - 1), { // across the middle, because that is where it is measured
     sts, rows: perTen } = jumper.gauge, plain = (W * 10) / sts;
   return { rows, sts: W, rounds: H, plainRows: 2 * Math.round(perTen / 2), pull, width: plain * (1 - pull), height: (H * 10) / perTen, plain, code: codeOf(`${jumper.design.yarn} ${jumper.design.needle} ${sts} ${perTen} ${rows.map(say).join(';')}`), piece: p.key, from: r0 };
 }
@@ -96,8 +96,8 @@ function codeOf(text) {
 }
 
 /**
- * Work the jumper out again from the practice square she really knitted ({ width, height, plain, code }, in cm, washed and dry).
- * The plain strip gives her stitches to 10 cm, the height her rounds to 10 cm, and the cables' width against the strip's how much they pull in.
+ * Work the jumper out again from the practice square as it was really knitted ({ width, height, plain, code }, in cm, washed and dry).
+ * The plain strip gives the stitches to 10 cm, the height the rounds to 10 cm, and the cables' width against the strip's how much they pull in.
  */
 export function fitToSwatch(design) {
   const { swatch, ...rest } = design, first = pictureJumper(rest);
@@ -127,6 +127,7 @@ export function chestRange(jumper) {
 }
 
 /** Yarn in metres, from the number of stitches really knitted: [likely, safe to buy]. */
+const tidy = (n) => Math.ceil(n / 10) * 10;
 export function yarnFor(jumper) {
   const { pieces, plan, e } = jumper, stitch = (10 / plan.gauge.sts) * 0.042; // a stitch uses about 4.2 stitch-widths of yarn
   const total = (p, from = 1) => p.have.slice(from).reduce((a, b) => a + b, 0), rib = (list) => list.filter((r) => r.kind === 'rib').reduce((n, r) => n + r.total, 0);
@@ -150,7 +151,7 @@ export function writePicture(jumper, info = {}) {
     info.status,
     info.sizeText,
     `Finished chest: ${high - low < 1.5 ? `about ${both((low + high) / 2)}` : `about ${both(low)} across the busiest cables and ${both(high)} where there are fewest`}, for a chest of ${both(m.chest)}. Upper arm: ${both(e.sleeveSts * stCm)}. With the ribbing, the underarm to the bottom edge is ${both(e.body.length * rowCm)}, and the underarm to the end of the sleeve is ${both(e.arm.length * rowCm)}.`,
-    info.yarnText, `Allow about ${yarn.safe} m (${Math.round(yarn.safe * 1.0936)} yards) of yarn (about ${(Math.round(yarn.stitches / 100) * 100).toLocaleString('en-GB')} stitches${swatch ? ', with the practice square' : ''}).`,
+    info.yarnText, `You will probably use about ${tidy(yarn.likely)} m of yarn. Knitters and yarns vary, so buy ${tidy(yarn.safe)} m (${tidy(yarn.safe * 1.0936)} yards) to be safe, from a shop that takes back unused balls (about ${(Math.round(yarn.stitches / 100) * 100).toLocaleString('en-GB')} stitches${swatch ? ', with the practice square' : ''}).`,
     `Needles: ${needle(info.needle)} circular for the main knitting, ${needle(info.ribNeedle)} for the ribbing. In each size you need a ${m.chest < 80 ? '40 cm and a 60' : '40 cm and an 80'} cm (${m.chest < 80 ? '16 and 24' : '16 and 32'} in) cable, and double-pointed needles for the lower sleeves. Or use one long circular and the magic loop method.`,
     `Tension: ${gauge.sts} stitches and ${gauge.rows} rounds to 10 cm (4 in) in plain knitting, worked in the round.`,
     'You also need 4 markers, scrap yarn to hold the sleeves, a cable needle and a darning needle.',
@@ -177,7 +178,7 @@ export function writePicture(jumper, info = {}) {
     `If any of them is more than 3 mm out, don’t cast on yet. Give Claude all three and this square’s code, ${swatch.code}, and it will work the whole pattern out again for your knitting. If you change the design first, you need a new square.`);
 
   add('Neckband',
-    `With ${small} needles, cast on ${plan.castOn} stitches using a stretchy cast-on. Join in the round without twisting.`,
+    `With ${small} needles, cast on ${plan.castOn} stitches using a stretchy cast-on${foldEdge(plan)}. Join in the round without twisting.`,
     `Work ${plan.neckRounds} rounds of ${plan.rib} rib.`, foldNote(plan));
   add('Place the markers',
     `Change to ${big} needles. Knit 1 round, placing the 4 markers as you go: knit ${back.sts[0]} (back), place marker, knit ${sleeve.sts[0]} (right sleeve), place marker, knit ${front.sts[0]} (front), place marker, knit ${sleeve.sts[0]} (left sleeve), place marker.`,

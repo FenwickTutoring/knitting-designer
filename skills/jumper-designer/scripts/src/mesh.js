@@ -218,7 +218,7 @@ export function buildMesh(expanded, plan, body) {
     const along = order.flatMap((p) => { const xs = yokeXs(p, fold), before = order.slice(0, order.indexOf(p)).reduce((s, q) => s + yoke[0][key(q)], 0); return xs.slice(0, -1).map((x) => x + xs.at(-1) + before - plan.castOn / 2); });
     const ids = yRows.slice(0, foldEnd + 1).map((r, i) => {
       const under = ring(i); if (!i) return [...under, under[0]];
-      const row = under.map((id) => { const over = node(pos.slice(id * 3, id * 3 + 3)); follow.push([over, id, 0.45 + 0.05 * (r - fold) * rh]); return over; });
+      const row = under.map((id) => { const over = node(pos.slice(id * 3, id * 3 + 3)); follow.push([over, id, 0.7 + 0.05 * (r - fold) * rh]); return over; });
       return [...row, row[0]];
     });
     panels.push({ name: 'neck', part: 'band', follows: true, ids, rows: yRows.slice(0, foldEnd + 1).map((r) => ({ round: r - fold, y: (r - fold) * rh, scale: RIB, xs: [...along, along[0] + plan.castOn] })) });
@@ -267,5 +267,5 @@ export function buildMesh(expanded, plan, body) {
       bend(1, 1, 0.3); bend(2, 2, 0.15);
     });
   }
-  return { pos: Float32Array.from(pos), links, follow, panels, stitchWidth: sw, rowHeight: rh };
+  return { neckRows: yRows.filter((r) => r <= plan.neckRounds).length, pos: Float32Array.from(pos), links, follow, panels, stitchWidth: sw, rowHeight: rh };
 }

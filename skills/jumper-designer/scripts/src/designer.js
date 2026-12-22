@@ -6,7 +6,7 @@ import { bodyLayout, entrelacFor, mirrorOf, panelOf, sleeveLayout, stitchOf, yar
 export const defaultDesign = () => ({
   size: 'woman-M', measurements: {},          // measurements override the size table (cm)
   yarn: 'dk', needle: 4, sts: null, rows: null, // sts/rows null = use the typical tension for the yarn
-  gaugeIn: null,                              // the stitch her tension was measured in (null = plain knitting)
+  gaugeIn: null,                              // the stitch the tension was measured in (null = plain knitting)
   metresPerBall: null, balls: null,
   ease: 8, neck: 'crew', neckDepth: null, length: 'hip', bodyCm: null, sleeve: 'long', sleeveCm: null,
   rib: '2x2', increaseEvery: 2,
@@ -20,7 +20,7 @@ export const defaultDesign = () => ({
 
 // cm: how tall the ribbing is, all of it, for a grown-up. fold: the top half folds down over the rest.
 // depth: how far the front is cut below the back neck, as a share of the yoke. centre: share of the front cast on in one go at the bottom.
-// Taken from published patterns: see research/shaped-necks.md.
+// Taken from nine published patterns.
 const NECKS = {
   crew: { cm: 2.5, wide: 1 }, high: { cm: 6, wide: 0.97 }, wide: { cm: 2, wide: 1.25 },
   turtle: { cm: 19, wide: 0.97, fold: true }, funnel: { cm: 9, wide: 1.15 }, cowl: { cm: 22, wide: 1.3, fold: true },
@@ -37,26 +37,26 @@ export const yokeDepthFor = (m) => m.armhole + (m.id.startsWith('man') ? 0 : 2.5
 export const measurementsOf = (design) => ({ ...sizeById(design.size), ...clean(design.measurements) });
 const clean = (o) => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => Number(v) > 0).map(([k, v]) => [k, Number(v)]));
 
-/** The stitch that runs through the raglan as well, if she's chosen one that can. The tension is then measured in that stitch. */
+/** The stitch that runs through the raglan as well, if one is chosen that can. The tension is then measured in that stitch. */
 export function yokeStitch(design) {
   const t = design.texture, s = t?.main && t.where === 'all' ? stitchOf(t.main) : null;
   return s?.yoke && !design.band && !design.motif && !(s.by === 2 && isShapedNeck(design.neck)) ? s : null;
 }
 
-/** Tension: her own swatch if given, otherwise what's typical for this yarn on these needles. */
+/** Tension: the knitter's own swatch if given, otherwise what's typical for this yarn on these needles. */
 export function gaugeOf(design) {
   const yarn = yarns[design.yarn];
   // Bigger needles make bigger stitches: stitch width follows needle size roughly in proportion to its square root.
   const typical = yarn.sts * Math.sqrt(yarn.needle / design.needle);
   const now = yokeStitch(design), plain = { w: 1, h: 1 }, { w, h } = now || plain, typed = Number(design.sts) || Number(design.rows);
-  // If she measured it in one stitch and then chose another, work out what that swatch means for the new one.
+  // If it was measured in one stitch and then another was chosen, work out what that swatch means for the new one.
   const moved = !!typed && (design.gaugeIn || null) !== (now?.id || null), was = moved ? stitchOf(design.gaugeIn || '') || plain : { w, h };
   const sts = Number(design.sts) ? (moved ? Math.round(design.sts * (was.w / w) * 2) / 2 : Number(design.sts)) : Math.round((typical / w) * 2) / 2;
   const rows = Number(design.rows) ? (moved ? Math.round(design.rows * (was.h / h)) : Number(design.rows)) : Math.round((sts * w * 1.36) / h);
   return { sts, rows, moved, estimated: moved || !Number(design.sts) || !Number(design.rows) };
 }
 
-/** Before she gives a new tension figure: turn any older one into the stitch on show now, so the two belong together. */
+/** Before a new tension figure is typed in: turn any older one into the stitch on show now, so the two belong together. */
 export function keepTension(design) {
   const g = gaugeOf(design);
   if (g.moved) { if (design.sts) design.sts = g.sts; if (design.rows) design.rows = g.rows; }
@@ -75,7 +75,7 @@ export function scheduleIncreases(body, sleeve, rounds, fastest) {
   const total = Math.max(body, sleeve), both = Math.min(body, sleeve);
   let slow = fastest * 2, slowCount = 0;
   if (total > 0 && rounds > total * fastest) slowCount = Math.min(total, Math.floor((rounds - total * fastest) / fastest));
-  if (slowCount > total / 2 && fastest === 1) slowCount = 0; // if she asks for every round, do just that
+  if (slowCount > total / 2 && fastest === 1) slowCount = 0; // if every round is asked for, do just that
   const steps = [];
   for (let i = 0; i < total; i++) {
     const s = { every: i < total - slowCount ? fastest : slow, body: i < both || body > sleeve, sleeve: i < both || sleeve > body };
@@ -279,7 +279,7 @@ export function makePlan(design) {
     split: { front: front0, back: front0, sleeve: sleeve0 },
     yoke: steps, yokePlain: plain, underarm, sleeve: { cuffSts },
   };
-  // What the jumper really measures, including everything she left to the usual.
+  // What the jumper really measures, including everything left to the usual.
   const lengths = { neckDepthCm: null, deepestNeckCm: null, bodyCm: Math.round(bodyCm), sleeveCm: Math.round(sleeveCm) };
   if (neck.depth) {
     const asked = Number(design.neckDepth), frontNeck = shapeNeck(design.neck, front0, sleeve0, asked || neckDepthFor(design.neck, m), Math.max(yokeRounds, needed) - 2, gauge, rib);

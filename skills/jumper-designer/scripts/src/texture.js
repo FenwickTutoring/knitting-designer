@@ -116,7 +116,7 @@ function fill(main, wide, asIs) {
 }
 const pads = (plan) => [Math.floor(plan.underarm / 2), Math.ceil(plan.underarm / 2)];
 
-/** Blocks for a band of entrelac. A block is a square standing on its point, much wider than its n stitches; see research/entrelac.md. */
+/** Blocks for a band of entrelac. A block is a square standing on its point, much wider than its n stitches. */
 export function entrelacFor(plan, bodySts, rounds) {
   const { sts, rows } = plan.gauge, k = 0.95 * 2 * Math.sqrt(sts / rows), cm = 10 / sts;
   let best = null;

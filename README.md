@@ -32,7 +32,7 @@ Claude draws it, looks at its own drawing, improves it, and then writes the patt
 ## Will it work when I knit it?
 
 **Checked by computer, for every pattern:**
-- A second program reads the finished words and knits them stitch by stitch on paper. Every stitch count has to agree.
+- A second program reads the finished words and follows them stitch by stitch, as a knitter would. Every stitch count has to agree.
 - The words, the chart and the 3D jumper have to hold the same stitches.
 - No cable is wider than 8 stitches, and there is always a plain round between two cable rounds.
 

@@ -52,7 +52,7 @@ export function readDesign(given) {
 export function makeJumper(design) {
   const jumper = fitToSwatch(design), y = yarns[design.yarn], swatch = swatchFrom(jumper), size = sizes.find((s) => s.id === design.size);
   const status = jumper.measured ? 'Every stitch of this pattern has been checked by computer, and it is fitted to your own practice square. Nobody has knitted the whole jumper yet.' : `Every stitch of this pattern has been checked by computer, but nobody has knitted it yet. The size is an estimate until you ${swatch ? 'knit the practice square' : 'check your tension'}.`;
-  const sections = writePicture(jumper, { needle: design.needle, ribNeedle: ribNeedle(design.needle), status, sizeText: `Size: ${size.label}.`, yarnText: `Yarn: ${y.name}, in one plain light or medium colour so the cables show. Springy wool shows them best; cotton and alpaca go flat. ${Math.ceil(yarnFor(jumper).safe / y.metresPer50g)} balls of 50 g, if a ball has about ${y.metresPer50g} m.` });
+  const sections = writePicture(jumper, { needle: design.needle, ribNeedle: ribNeedle(design.needle), status, sizeText: `Size: ${size.label}.`, yarnText: `Yarn: ${y.name}, in one plain light or medium colour so the cables show. Springy wool shows them best; cotton and alpaca go flat. ${Math.ceil(yarnFor(jumper).likely / y.metresPer50g)} to ${Math.ceil(yarnFor(jumper).safe / y.metresPer50g)} balls of 50 g, if a ball has about ${y.metresPer50g} m.` });
   const text = patternToText(sections, design.name), proof = proofKnit(text), different = sameAsModel(proof, jumper.pieces, jumper.measured ? null : swatch, (n) => moveOf(n).abbr);
   const chart = chartErrors(jumper, proof.fabric);
   return { jumper, sections, text, swatch: jumper.measured ? null : swatch, facts: proof.facts, errors: [...proof.errors, ...different, ...chart] };
@@ -121,7 +121,7 @@ async function main() {
     'The words, the chart and the 3D jumper hold exactly the same stitches.',
     'No cable is wider than 8 stitches, there is a plain round between any two cable rounds, and every cable is explained correctly.',
     jumper.measured ? `Fitted to your practice square (${jumper.measured.width} x ${jumper.measured.height} cm, and ${jumper.measured.plain} cm across the plain part).` : !made.swatch ? 'NOT yet checked: your tension. Knit a plain square in the round, count its stitches and rounds to 10 cm, and give them to Claude.' : 'NOT yet checked: your tension and how much your cables pull in. Knit the practice square and give Claude its three measurements.',
-    `In the 3D model ${pct}% of the fabric is folded${pct > 8 ? ', which is more than usual: look at it before you knit' : ', which is normal'}.`,
+    `In the 3D model ${pct}% of the fabric is folded${pct > 8 ? ', which is more than usual. Turn it round in 3D and look for ripples below the neck. With a wide neck or cowl, a closer neck usually helps' : ', which is normal'}.`,
     'NOT checked by a person: nobody has knitted this jumper yet.',
   ];
   writeFileSync(join(out, 'pattern.txt'), `${made.text}\n`);

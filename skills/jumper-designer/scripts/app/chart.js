@@ -53,7 +53,7 @@ export function drawChart(jumper, drawn = []) {
           } else { const name = fresh ? 'new' : u.names[0]; (u.n > 1 ? cables : rows).push(sign(name, X(u.at + u.n), y, u.n * BOX)); used.add(name); }
         }
         const text = (x, words, how) => `<text x="${x}" y="${y + 7.6}" style="font-size:7.5px;text-anchor:${how}">${words}</text>`;
-        rows.push(text(X(c0) + 31, `${r}`, 'start')); // on the right, where she starts reading
+        rows.push(text(X(c0) + 31, `${r}`, 'start')); // on the right, where reading starts
         if (k + 2 === cuts.length && (r % 10 === 0 || p.have[r] !== p.have[r - 1])) rows.push(text(X(c1) - 31, `(${p.have[r]})`, 'end'));
       }
       drawn.push(...here.map((d) => (busy ? d : { ...d, name: d.at === p.lines[d.r].from || d.at === p.lines[d.r].to - 1 ? 'k' : ground })));
