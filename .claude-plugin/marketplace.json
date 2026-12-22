@@ -1,0 +1,6 @@
+{
+  "name": "knitting",
+  "owner": { "name": "Knitting designer" },
+  "description": "Hand-knitting tools that run on your own computer.",
+  "plugins": [{ "name": "knitting-designer", "source": "./", "description": "Describe a jumper, get a checked hand-knitting pattern and a 3D model." }]
+}
